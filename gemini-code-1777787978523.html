@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Smart Overlay Calc</title>
+    <style>
+        body { font-family: sans-serif; background: #f4f4f9; display: flex; justify-content: center; padding: 10px; margin: 0; }
+        .calc-box { background: white; width: 100%; max-width: 300px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); padding: 15px; border: 2px solid #00b900; }
+        input { width: 100%; border: 1px solid #ddd; border-radius: 10px; padding: 12px; font-size: 18px; box-sizing: border-box; text-align: right; margin-bottom: 10px; outline: none; }
+        .keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 15px; }
+        button { height: 50px; border-radius: 10px; border: none; background: #fff; font-size: 18px; font-weight: bold; box-shadow: 0 3px 0 #ddd; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        button:active { transform: translateY(2px); box-shadow: none; }
+        .op-btn { background: #f8f8f8; color: #00b900; }
+        .copy-btn { background: #00b900; color: white; width: 100%; height: 60px; font-size: 18px; box-shadow: 0 4px 0 #008a00; margin-bottom: 10px; }
+        #result { background: #f0fdf4; padding: 15px; border-radius: 10px; text-align: center; font-weight: bold; color: #166534; word-break: break-all; border: 1px dashed #00b900; }
+    </style>
+</head>
+<body>
+
+<div class="calc-box">
+    <input type="text" id="calc-input" placeholder="0" readonly>
+    <input type="text" id="suffix-input" placeholder="หน่วย (เช่น บาท)">
+
+    <div class="keypad">
+        <button onclick="press('7')">7</button><button onclick="press('8')">8</button><button onclick="press('9')">9</button><button class="op-btn" onclick="press('/')">/</button>
+        <button onclick="press('4')">4</button><button onclick="press('5')">5</button><button onclick="press('6')">6</button><button class="op-btn" onclick="press('*')">*</button>
+        <button onclick="press('1')">1</button><button onclick="press('2')">2</button><button onclick="press('3')">3</button><button class="op-btn" onclick="press('-')">-</button>
+        <button onclick="press('0')">0</button><button onclick="press('.')">.</button><button style="color:red" onclick="clr()">C</button><button class="op-btn" onclick="press('+')">+</button>
+    </div>
+
+    <button class="copy-btn" onclick="copyResult()">📋 คัดลอกคำตอบ</button>
+    <div id="result">0</div>
+</div>
+
+<script>
+    const input = document.getElementById('calc-input');
+    const suffix = document.getElementById('suffix-input');
+    const resDiv = document.getElementById('result');
+
+    function press(v) { input.value += v; render(); }
+    function clr() { input.value = ""; render(); }
+    
+    function render() {
+        let val = input.value;
+        let sfx = suffix.value ? " " + suffix.value : "";
+        try {
+            if(!val) { resDiv.innerText = "0" + sfx; return; }
+            let res = eval(val.replace(/,/g, ''));
+            let formatted = Number(res).toLocaleString(undefined, {maximumFractionDigits: 2});
+            resDiv.innerText = val + " = " + formatted + sfx;
+        } catch(e) { resDiv.innerText = "กำลังพิมพ์..."; }
+    }
+
+    suffix.oninput = render;
+
+    async function copyResult() {
+        try {
+            await navigator.clipboard.writeText(resDiv.innerText);
+            const btn = document.querySelector('.copy-btn');
+            btn.innerText = "✅ คัดลอกแล้ว!";
+            btn.style.background = "#059669";
+            setTimeout(() => {
+                btn.innerText = "📋 คัดลอกคำตอบ";
+                btn.style.background = "#00b900";
+            }, 1000);
+        } catch (err) { alert("Copy failed"); }
+    }
+</script>
+</body>
+</html>
